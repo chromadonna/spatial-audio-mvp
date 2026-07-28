@@ -10,14 +10,13 @@ const PITCH_LIMIT = Math.PI / 2 - 0.01;
  * Owns the Three.js scene, the listener-as-camera look-around controls, and the
  * per-frame drive loop that keeps the orbiting source's visual and its audio
  * position in sync. Plain TypeScript — no React in here, per the audio/scene
- * isolation rule; React only mounts a canvas and calls start()/dispose().
+ * isolation rule; React only mounts a canvas and calls play()/pause()/dispose().
  */
 export class OrbitScene {
   private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly marker: THREE.Mesh;
-  private readonly clock = new THREE.Clock();
   private readonly source: OrbitSourceDef;
 
   private yaw = 0;
@@ -26,6 +25,12 @@ export class OrbitScene {
   private lastPointer = { x: 0, y: 0 };
   private frameId: number | null = null;
   private cleanupPointer: () => void = () => {};
+
+  // Elapsed orbit time, tracked by hand (instead of THREE.Clock) so pause/resume
+  // can preserve orbit phase: THREE.Clock.start() resets elapsed time to zero.
+  private baseElapsedSec = 0;
+  private runStartMs: number | null = null;
+  private running = false;
 
   constructor(canvas: HTMLCanvasElement, source: OrbitSourceDef) {
     this.source = source;
@@ -54,33 +59,62 @@ export class OrbitScene {
 
     this.attachPointerControls(canvas);
     window.addEventListener('resize', this.handleResize);
+
+    // Render one static frame immediately so the scene isn't blank while paused.
+    this.renderFrame();
   }
 
-  /** Starts the orbiting tone. Call only after audioEngine.init() has run in a user gesture. */
-  start(): void {
-    const initialPosition = orbitPosition(
-      0,
+  get isRunning(): boolean {
+    return this.running;
+  }
+
+  /** Starts (or resumes) the orbiting tone. Call only after audioEngine.init() has run in a user gesture. */
+  play(): void {
+    if (this.running) return;
+    this.running = true;
+    this.runStartMs = performance.now();
+    const position = orbitPosition(
+      this.baseElapsedSec,
       this.source.radiusMeters,
       this.source.heightMeters,
       this.source.angularSpeedRadPerSec,
     );
-    audioEngine.addSource(this.source, initialPosition);
-    this.clock.start();
+    audioEngine.addSource(this.source, position);
     this.tick();
   }
 
-  dispose(): void {
+  /** Halts the orbit and the tone, preserving position so play() resumes where it left off. */
+  pause(): void {
+    if (!this.running) return;
+    this.running = false;
+    this.baseElapsedSec += (performance.now() - this.runStartMs!) / 1000;
+    this.runStartMs = null;
     if (this.frameId !== null) cancelAnimationFrame(this.frameId);
+    this.frameId = null;
+    audioEngine.removeSource(this.source.id);
+  }
+
+  dispose(): void {
+    this.pause();
     window.removeEventListener('resize', this.handleResize);
     this.cleanupPointer();
-    audioEngine.removeSource(this.source.id);
     this.renderer.dispose();
   }
 
+  private elapsedSec(): number {
+    if (this.runStartMs === null) return this.baseElapsedSec;
+    return this.baseElapsedSec + (performance.now() - this.runStartMs) / 1000;
+  }
+
   private tick = (): void => {
-    const elapsed = this.clock.getElapsedTime();
+    this.renderFrame();
+    if (this.running) this.frameId = requestAnimationFrame(this.tick);
+  };
+
+  /** Updates marker/listener/camera and renders one frame. Safe to call while paused. */
+  private renderFrame(): void {
     const position = orbitPosition(
-      elapsed,
+      this.elapsedSec(),
       this.source.radiusMeters,
       this.source.heightMeters,
       this.source.angularSpeedRadPerSec,
@@ -98,8 +132,7 @@ export class OrbitScene {
     });
 
     this.renderer.render(this.scene, this.camera);
-    this.frameId = requestAnimationFrame(this.tick);
-  };
+  }
 
   private handleResize = (): void => {
     const canvas = this.renderer.domElement;
@@ -126,6 +159,7 @@ export class OrbitScene {
         -PITCH_LIMIT,
         Math.min(PITCH_LIMIT, this.pitch - dy * LOOK_SENSITIVITY),
       );
+      if (!this.running) this.renderFrame();
     };
     const onPointerUp = (): void => {
       this.isDragging = false;

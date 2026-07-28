@@ -14,12 +14,8 @@ const DEMO_SOURCE: OrbitSourceDef = {
 interface SceneState {
   /** Serializable scene document — the only thing this store holds. No audio nodes, ever. */
   sources: OrbitSourceDef[];
-  audioStarted: boolean;
-  setAudioStarted: (started: boolean) => void;
 }
 
-export const useSceneStore = create<SceneState>((set) => ({
+export const useSceneStore = create<SceneState>(() => ({
   sources: [DEMO_SOURCE],
-  audioStarted: false,
-  setAudioStarted: (started) => set({ audioStarted: started }),
 }));

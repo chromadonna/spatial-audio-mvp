@@ -1,32 +1,23 @@
-import { audioEngine } from '../audio/engine';
+import { useState } from 'react';
 import { useSceneStore } from '../state/sceneStore';
-import { SceneCanvas } from './SceneCanvas';
+import { AuthorModeScreen } from './AuthorModeScreen';
+import type { Mode } from './ModeSelect';
+import { ModeSelect } from './ModeSelect';
+import { SimpleModeScreen } from './SimpleModeScreen';
 
 export function App() {
-  const sources = useSceneStore((state) => state.sources);
-  const audioStarted = useSceneStore((state) => state.audioStarted);
-  const setAudioStarted = useSceneStore((state) => state.setAudioStarted);
+  const [mode, setMode] = useState<Mode | null>(null);
+  const orbitSource = useSceneStore((state) => state.sources[0]);
 
-  const orbitSource = sources[0];
-
-  const handleStart = (): void => {
-    // Must run synchronously inside this click handler for the browser autoplay policy.
-    audioEngine.init();
-    setAudioStarted(true);
-  };
+  const handleBack = (): void => setMode(null);
 
   return (
     <div className="app">
-      {!audioStarted || !orbitSource ? (
-        <div className="start-overlay">
-          <button type="button" onClick={handleStart} disabled={!orbitSource}>
-            Start
-          </button>
-          <p>Click to start the HRTF-panned orbiting test tone. Drag to look around.</p>
-        </div>
-      ) : (
-        <SceneCanvas source={orbitSource} />
+      {mode === null && <ModeSelect onSelect={setMode} />}
+      {mode === 'simple' && orbitSource && (
+        <SimpleModeScreen source={orbitSource} onBack={handleBack} />
       )}
+      {mode === 'author' && <AuthorModeScreen onBack={handleBack} />}
     </div>
   );
 }

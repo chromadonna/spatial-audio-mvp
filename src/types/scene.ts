@@ -10,21 +10,32 @@ export interface ListenerPose {
   up: Vec3;
 }
 
-export type SourceKind = 'orbit';
-
-export interface OrbitSourceDef {
+/** Everything the audio engine needs to create a source, regardless of how it moves. */
+export interface AudioSourceDescriptor {
   id: string;
-  kind: SourceKind;
   frequencyHz: number;
+  gain: number;
+}
+
+export interface OrbitSourceDef extends AudioSourceDescriptor {
+  kind: 'orbit';
   radiusMeters: number;
   heightMeters: number;
   angularSpeedRadPerSec: number;
-  gain: number;
 }
+
+export interface PathSourceDef extends AudioSourceDescriptor {
+  kind: 'path';
+  /** Closed-loop waypoints in world space; the path implicitly connects the last point back to the first. */
+  points: Vec3[];
+  loopDurationSec: number;
+}
+
+export type SourceDef = OrbitSourceDef | PathSourceDef;
 
 export const SCENE_SCHEMA_VERSION = 1;
 
 export interface SceneDocument {
   schemaVersion: typeof SCENE_SCHEMA_VERSION;
-  sources: OrbitSourceDef[];
+  sources: SourceDef[];
 }

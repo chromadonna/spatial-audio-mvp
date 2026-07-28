@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeVec3, orbitPosition } from './math';
+import {
+  normalizeVec3,
+  orbitPosition,
+  pathPointAtProgress,
+  pathPosition,
+  planePositionToScreenPoint,
+  screenPointToPlanePosition,
+} from './math';
 
 describe('orbitPosition', () => {
   it('starts on the +X axis at t=0', () => {
@@ -33,5 +40,111 @@ describe('normalizeVec3', () => {
   it('returns the zero vector for a zero-length input instead of NaN', () => {
     const n = normalizeVec3({ x: 0, y: 0, z: 0 });
     expect(n).toEqual({ x: 0, y: 0, z: 0 });
+  });
+});
+
+describe('pathPointAtProgress', () => {
+  const square = [
+    { x: 0, y: 0, z: -3 },
+    { x: 2, y: 0, z: -3 },
+    { x: 2, y: 2, z: -3 },
+    { x: 0, y: 2, z: -3 },
+  ];
+
+  it('starts exactly at the first point', () => {
+    expect(pathPointAtProgress(square, 0)).toEqual(square[0]);
+  });
+
+  it('lands on each corner at its arc-length fraction (equal-length sides)', () => {
+    expect(pathPointAtProgress(square, 0.25)).toEqual(square[1]);
+    expect(pathPointAtProgress(square, 0.5)).toEqual(square[2]);
+    expect(pathPointAtProgress(square, 0.75)).toEqual(square[3]);
+  });
+
+  it('wraps progress >= 1 back into [0,1)', () => {
+    expect(pathPointAtProgress(square, 1.25)).toEqual(square[1]);
+  });
+
+  it('closes the loop back to the first point', () => {
+    const justBeforeEnd = pathPointAtProgress(square, 0.999);
+    // almost all the way around the closing segment (point[3] -> point[0]), landing near point[0]
+    expect(justBeforeEnd.x).toBeCloseTo(0, 1);
+    expect(justBeforeEnd.y).toBeCloseTo(0, 1);
+  });
+
+  it('returns the single point for a degenerate one-point path', () => {
+    expect(pathPointAtProgress([{ x: 1, y: 2, z: 3 }], 0.5)).toEqual({ x: 1, y: 2, z: 3 });
+  });
+});
+
+describe('pathPosition', () => {
+  it('loops back to the start after loopDurationSec', () => {
+    const points = [
+      { x: 0, y: 0, z: -3 },
+      { x: 4, y: 0, z: -3 },
+    ];
+    const start = pathPosition(0, points, 4);
+    const oneLoopLater = pathPosition(4, points, 4);
+    expect(oneLoopLater.x).toBeCloseTo(start.x);
+  });
+});
+
+describe('screenPointToPlanePosition / planePositionToScreenPoint', () => {
+  const canvasWidth = 400;
+  const canvasHeight = 300;
+  const planeSize = 4;
+  const planeDepth = -3;
+
+  it('maps the canvas center to directly in front of the listener', () => {
+    const p = screenPointToPlanePosition(
+      200,
+      150,
+      canvasWidth,
+      canvasHeight,
+      planeSize,
+      planeDepth,
+    );
+    expect(p).toEqual({ x: 0, y: 0, z: planeDepth });
+  });
+
+  it('maps rightward screen movement to +X (no axis swap)', () => {
+    const p = screenPointToPlanePosition(
+      200 + canvasHeight / 2,
+      150,
+      canvasWidth,
+      canvasHeight,
+      planeSize,
+      planeDepth,
+    );
+    expect(p.x).toBeCloseTo(planeSize / 2);
+    expect(p.y).toBeCloseTo(0);
+  });
+
+  it('maps upward screen movement (smaller screenY) to +Y, not -Y', () => {
+    const p = screenPointToPlanePosition(
+      200,
+      150 - canvasHeight / 2,
+      canvasWidth,
+      canvasHeight,
+      planeSize,
+      planeDepth,
+    );
+    expect(p.y).toBeCloseTo(planeSize / 2);
+    expect(p.x).toBeCloseTo(0);
+  });
+
+  it('round-trips through the inverse mapping', () => {
+    const original = { x: 137, y: 84 };
+    const world = screenPointToPlanePosition(
+      original.x,
+      original.y,
+      canvasWidth,
+      canvasHeight,
+      planeSize,
+      planeDepth,
+    );
+    const back = planePositionToScreenPoint(world, canvasWidth, canvasHeight, planeSize);
+    expect(back.x).toBeCloseTo(original.x);
+    expect(back.y).toBeCloseTo(original.y);
   });
 });

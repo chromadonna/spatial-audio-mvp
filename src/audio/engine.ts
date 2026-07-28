@@ -1,4 +1,4 @@
-import type { ListenerPose, OrbitSourceDef, Vec3 } from '../types/scene';
+import type { AudioSourceDescriptor, ListenerPose, Vec3 } from '../types/scene';
 import { AUDIO_PARAM_SMOOTHING_SEC } from './math';
 
 /** PannerNode's HRTF convolver is expensive; cap concurrent sources and warn rather than crash. */
@@ -32,7 +32,7 @@ export class AudioEngine {
     return this.ctx !== null;
   }
 
-  addSource(def: OrbitSourceDef, initialPosition: Vec3): void {
+  addSource(def: AudioSourceDescriptor, initialPosition: Vec3): void {
     const ctx = this.requireContext();
     if (this.sources.has(def.id)) return;
     if (this.sources.size >= MAX_HRTF_SOURCES) {

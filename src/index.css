@@ -24,34 +24,129 @@ body {
   width: 100%;
 }
 
-.start-overlay {
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.mode-select {
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 1.5rem;
+  padding: 1rem;
+  text-align: center;
 }
 
-.start-overlay button {
+.mode-select h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.mode-select > p {
+  color: #9aa0a6;
+  margin: 0;
+}
+
+.mode-buttons {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mode-buttons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1.25rem;
-  padding: 0.75rem 2rem;
+  font-weight: 600;
+  padding: 1.5rem 2rem;
+  border-radius: 0.75rem;
+  border: 1px solid #2a3038;
+  background: #14181d;
+  color: #e6e6e6;
+  cursor: pointer;
+  min-width: 12rem;
+}
+
+.mode-buttons button:hover {
+  border-color: #4fc3f7;
+}
+
+.mode-buttons button span {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #9aa0a6;
+}
+
+.mode-screen {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+.back-button {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.4rem;
+  border: 1px solid #2a3038;
+  background: rgba(20, 24, 29, 0.85);
+  color: #9aa0a6;
+  cursor: pointer;
+  font-size: 0.85rem;
+  z-index: 2;
+}
+
+.back-button:hover {
+  color: #e6e6e6;
+  border-color: #4fc3f7;
+}
+
+.mode-controls {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.mode-controls button {
+  pointer-events: auto;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 0.6rem 1.75rem;
   border-radius: 0.5rem;
   border: none;
   background: #4fc3f7;
   color: #0b0d10;
   cursor: pointer;
+  margin: 0 0.5rem;
 }
 
-.start-overlay button:disabled {
-  opacity: 0.5;
+.mode-controls button:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-.start-overlay p {
+.mode-controls p {
+  pointer-events: auto;
   color: #9aa0a6;
-  max-width: 26rem;
+  max-width: 28rem;
   text-align: center;
+  margin: 0.25rem 1rem 0;
+  font-size: 0.9rem;
 }
 
 .scene-canvas {
@@ -63,4 +158,20 @@ body {
 
 .scene-canvas:active {
   cursor: grabbing;
+}
+
+.path-canvas-wrap {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.path-canvas {
+  display: block;
+  width: min(80vw, 70vh, 600px);
+  height: min(80vw, 70vh, 600px);
+  touch-action: none;
+  cursor: crosshair;
 }
