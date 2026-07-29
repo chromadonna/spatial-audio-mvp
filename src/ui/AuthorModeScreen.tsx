@@ -51,8 +51,9 @@ export function AuthorModeScreen({ onBack }: AuthorModeScreenProps) {
           Stop
         </button>
         <p>
-          Draw a path with your mouse or finger — that's the vertical plane right in front of you.
-          Press Play to send the tone tracing it on a loop. Draw again anytime to replace it.
+          Draw a path with your mouse or finger — that's the vertical plane right in front of you
+          ("you" marks dead center). Press Play to send the tone tracing it on a loop. Draw again
+          anytime to replace it.
         </p>
       </div>
     </div>

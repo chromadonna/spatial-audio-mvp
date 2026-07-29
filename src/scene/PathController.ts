@@ -7,18 +7,19 @@ import {
 import type { PathSourceDef, Vec3 } from '../types/scene';
 
 /** The drawing surface represents a square this many meters wide/tall on the vertical plane. */
-const PLANE_SIZE_METERS = 4;
+const PLANE_SIZE_METERS = 8;
 /** Fixed depth of that plane in front of the listener (matches Simple Mode's orbit radius). */
 const PLANE_DEPTH_METERS = -3;
 /** Minimum pixel movement before a new point is recorded, so slow strokes don't produce huge arrays. */
 const MIN_POINT_DISTANCE_PX = 3;
-const LOOP_DURATION_SEC = 6;
+/** Loop length for path playback. Deliberately slow so height/left-right movement is easy to track. */
+const LOOP_DURATION_SEC = 12;
 
 const SOURCE_ID = 'author-path-1';
 const FREQUENCY_HZ = 440;
 const GAIN = 0.4;
 
-const CANVAS_RESOLUTION = 600;
+const CANVAS_RESOLUTION = 900;
 
 const CANONICAL_LISTENER_POSE = {
   position: { x: 0, y: 0, z: 0 },
@@ -126,7 +127,7 @@ export class PathController {
     ctx2d.fillStyle = '#0b0d10';
     ctx2d.fillRect(0, 0, width, height);
 
-    ctx2d.strokeStyle = '#222831';
+    ctx2d.strokeStyle = '#4a5563';
     ctx2d.lineWidth = 1;
     const gridStep = width / 8;
     for (let i = 1; i < 8; i++) {
@@ -140,14 +141,7 @@ export class PathController {
       ctx2d.stroke();
     }
 
-    // Crosshair marking directly in front of the listener.
-    ctx2d.strokeStyle = '#3a4048';
-    ctx2d.beginPath();
-    ctx2d.moveTo(width / 2 - 10, height / 2);
-    ctx2d.lineTo(width / 2 + 10, height / 2);
-    ctx2d.moveTo(width / 2, height / 2 - 10);
-    ctx2d.lineTo(width / 2, height / 2 + 10);
-    ctx2d.stroke();
+    this.drawListenerMarker(width, height);
 
     if (this.points.length > 0) {
       ctx2d.strokeStyle = '#4fc3f7';
@@ -190,6 +184,31 @@ export class PathController {
       ctx2d.arc(screen.x, screen.y, 9, 0, Math.PI * 2);
       ctx2d.fill();
     }
+  }
+
+  /** Marks directly in front of the listener — where "straight ahead, at ear height" lands on this plane. */
+  private drawListenerMarker(width: number, height: number): void {
+    const { ctx2d } = this;
+    const cx = width / 2;
+    const cy = height / 2;
+    const headRadius = width * 0.022;
+
+    ctx2d.fillStyle = '#f2a65a';
+    ctx2d.strokeStyle = '#f2a65a';
+
+    // Small ears, then the head, so the head circle draws on top.
+    ctx2d.beginPath();
+    ctx2d.arc(cx - headRadius * 0.95, cy, headRadius * 0.35, 0, Math.PI * 2);
+    ctx2d.arc(cx + headRadius * 0.95, cy, headRadius * 0.35, 0, Math.PI * 2);
+    ctx2d.fill();
+
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, headRadius, 0, Math.PI * 2);
+    ctx2d.fill();
+
+    ctx2d.font = `${Math.round(width * 0.02)}px system-ui, sans-serif`;
+    ctx2d.textAlign = 'center';
+    ctx2d.fillText('you', cx, cy + headRadius * 2.6);
   }
 
   private toCanvasPoint(event: PointerEvent): { x: number; y: number } {

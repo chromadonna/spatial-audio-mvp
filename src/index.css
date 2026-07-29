@@ -170,8 +170,8 @@ button {
 
 .path-canvas {
   display: block;
-  width: min(80vw, 70vh, 600px);
-  height: min(80vw, 70vh, 600px);
+  width: min(92vw, 76vh, 900px);
+  height: min(92vw, 76vh, 900px);
   touch-action: none;
   cursor: crosshair;
 }

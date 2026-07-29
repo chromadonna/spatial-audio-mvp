@@ -87,6 +87,36 @@ describe('pathPosition', () => {
     const oneLoopLater = pathPosition(4, points, 4);
     expect(oneLoopLater.x).toBeCloseTo(start.x);
   });
+
+  it('carries height (Y) through a straight-up stroke instead of flattening it', () => {
+    // Simulates drawing a near-straight vertical line, as screenPointToPlanePosition
+    // would produce it: x stays ~0, y climbs steadily from 0 to 3.
+    const verticalStroke = [
+      { x: 0, y: 0, z: -3 },
+      { x: 0.02, y: 0.5, z: -3 },
+      { x: -0.01, y: 1, z: -3 },
+      { x: 0.01, y: 1.5, z: -3 },
+      { x: 0, y: 2, z: -3 },
+      { x: 0.02, y: 2.5, z: -3 },
+      { x: 0, y: 3, z: -3 },
+    ];
+    const loopDurationSec = 12;
+
+    const bottom = pathPosition(0, verticalStroke, loopDurationSec);
+    const midway = pathPosition(loopDurationSec * 0.25, verticalStroke, loopDurationSec);
+    const top = pathPosition(loopDurationSec * 0.5, verticalStroke, loopDurationSec);
+
+    expect(bottom.y).toBeCloseTo(0, 1);
+    expect(top.y).toBeCloseTo(3, 0);
+    // The midpoint must sit meaningfully higher than the bottom and lower than the
+    // top -- if height were being dropped, all three would collapse to the same y.
+    expect(midway.y).toBeGreaterThan(bottom.y + 0.5);
+    expect(midway.y).toBeLessThan(top.y);
+    // x should stay near zero throughout -- a straight-up stroke shouldn't drift sideways.
+    expect(Math.abs(bottom.x)).toBeLessThan(0.1);
+    expect(Math.abs(midway.x)).toBeLessThan(0.1);
+    expect(Math.abs(top.x)).toBeLessThan(0.1);
+  });
 });
 
 describe('screenPointToPlanePosition / planePositionToScreenPoint', () => {
