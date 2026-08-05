@@ -33,6 +33,23 @@ export interface PathSourceDef extends AudioSourceDescriptor {
 
 export type SourceDef = OrbitSourceDef | PathSourceDef;
 
+export type RoomShape = 'rectangle' | 'l-shape';
+export type RoomSurface = 'warehouse' | 'soft' | 'glass';
+
+/**
+ * A rough 3D room shell for sound sources to sit inside. All dimensions are in
+ * meters, in the same right-handed Y-up world the sources already use.
+ * `surface` is a visual-only tag for now (wall look) — it has no acoustic
+ * effect in this version; a future mix renderer reads it for that.
+ */
+export interface RoomDef {
+  shape: RoomShape;
+  length: number;
+  width: number;
+  height: number;
+  surface: RoomSurface;
+}
+
 export const SCENE_SCHEMA_VERSION = 1;
 
 export interface SceneDocument {

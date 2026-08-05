@@ -175,3 +175,56 @@ button {
   touch-action: none;
   cursor: crosshair;
 }
+
+.room-panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 15rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid #2a3038;
+  background: rgba(20, 24, 29, 0.92);
+}
+
+.room-panel h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.room-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: #9aa0a6;
+}
+
+.room-panel select,
+.room-panel input[type='number'] {
+  font: inherit;
+  font-size: 0.95rem;
+  color: #e6e6e6;
+  background: #0b0d10;
+  border: 1px solid #2a3038;
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.5rem;
+}
+
+.room-panel select:focus,
+.room-panel input[type='number']:focus {
+  outline: none;
+  border-color: #4fc3f7;
+}
+
+.room-panel-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+  line-height: 1.4;
+}

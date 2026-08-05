@@ -3,6 +3,7 @@ import { useSceneStore } from '../state/sceneStore';
 import { AuthorModeScreen } from './AuthorModeScreen';
 import type { Mode } from './ModeSelect';
 import { ModeSelect } from './ModeSelect';
+import { RoomModeScreen } from './RoomModeScreen';
 import { SimpleModeScreen } from './SimpleModeScreen';
 
 export function App() {
@@ -18,6 +19,9 @@ export function App() {
         <SimpleModeScreen source={orbitSource} onBack={handleBack} />
       )}
       {mode === 'author' && <AuthorModeScreen onBack={handleBack} />}
+      {mode === 'room' && orbitSource && (
+        <RoomModeScreen source={orbitSource} onBack={handleBack} />
+      )}
     </div>
   );
 }

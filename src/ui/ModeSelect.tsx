@@ -1,6 +1,6 @@
 import { audioEngine } from '../audio/engine';
 
-export type Mode = 'simple' | 'author';
+export type Mode = 'simple' | 'author' | 'room';
 
 interface ModeSelectProps {
   onSelect: (mode: Mode) => void;
@@ -26,6 +26,10 @@ export function ModeSelect({ onSelect }: ModeSelectProps) {
         <button type="button" onClick={() => handleSelect('author')}>
           Author Mode
           <span>Draw a path for the sound to follow</span>
+        </button>
+        <button type="button" onClick={() => handleSelect('room')}>
+          Room (preview)
+          <span>Try shape &amp; size controls for a room</span>
         </button>
       </div>
     </div>
